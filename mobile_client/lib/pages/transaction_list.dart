@@ -41,6 +41,7 @@ class _TransactionListPage extends State<TransactionListPage> {
                 amount,
                 type,
                 categoryId,
+                incomeSourceId,
               ) async {
                 try {
                   await HttpsMethods().createTransaction(
@@ -52,6 +53,7 @@ class _TransactionListPage extends State<TransactionListPage> {
                     amount,
                     type,
                     categoryId,
+                    incomeSourceId: incomeSourceId,
                   );
 
                   final updatedUser = await HttpsMethods().getUserByEmail(
@@ -181,6 +183,7 @@ class _TransactionListPage extends State<TransactionListPage> {
                               amount,
                               type,
                               categoryId,
+                              incomeSourceId,
                             ) async {
                               final scaffoldMessenger =
                                   ScaffoldMessenger.of(context);
@@ -196,6 +199,7 @@ class _TransactionListPage extends State<TransactionListPage> {
                                   amount: amount,
                                   type: type,
                                   categoryId: categoryId,
+                                  incomeSourceId: incomeSourceId,
                                 );
 
                                 await _refreshUser(userProvider, user);

@@ -2,11 +2,22 @@ import 'dart:convert';
 
 import 'package:budget_pal/models/budget_status.dart';
 import 'package:budget_pal/models/income_settings.dart';
+import 'package:budget_pal/models/income_source.dart';
 import 'package:budget_pal/models/transaction.dart';
 import 'package:budget_pal/models/user.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'endpoints.dart';
+
+/// Thrown by income source calls so callers can react to the status code.
+class HttpStatusException implements Exception {
+  final int statusCode;
+  final String message;
+  HttpStatusException(this.statusCode, this.message);
+
+  @override
+  String toString() => '$message: $statusCode';
+}
 
 class HttpsMethods {
   final headers = {'Content-Type': 'application/json'};
@@ -199,8 +210,9 @@ class HttpsMethods {
     String merchant,
     double amount,
     String type,
-    int categoryId,
-  ) async {
+    int categoryId, {
+    int? incomeSourceId,
+  }) async {
     try {
       var url = Uri.parse(Endpoints.createTransactionUrl());
 
@@ -216,6 +228,7 @@ class HttpsMethods {
           "amount": amount,
           "type": type,
           "categoryId": categoryId,
+          "incomeSourceId": incomeSourceId,
         }),
       );
 
@@ -237,6 +250,7 @@ class HttpsMethods {
     double? amount,
     String? type,
     int? categoryId,
+    int? incomeSourceId,
   }) async {
     try {
       var url = Uri.parse(Endpoints.updateTransactionUrl(transactionId));
@@ -253,6 +267,7 @@ class HttpsMethods {
           "amount": amount,
           "type": type,
           "categoryId": categoryId,
+          "incomeSourceId": incomeSourceId,
         }),
       );
 
@@ -488,6 +503,68 @@ class HttpsMethods {
       }
     } catch (e) {
       throw Exception("Error saving income settings: $e");
+    }
+  }
+
+  Future<List<IncomeSource>> getIncomeSources(int userId) async {
+    final response = await http.get(
+      Uri.parse(Endpoints.incomeSourcesUrl()),
+      headers: {...headers, 'X-User-Id': '$userId'},
+    );
+    if (response.statusCode != 200) {
+      throw HttpStatusException(
+        response.statusCode,
+        "Failed to fetch income sources",
+      );
+    }
+    final List<dynamic> data = jsonDecode(utf8.decode(response.bodyBytes));
+    return data.map((json) => IncomeSource.fromJson(json)).toList();
+  }
+
+  Future<IncomeSource> createIncomeSource(int userId, String name) async {
+    final response = await http.post(
+      Uri.parse(Endpoints.incomeSourcesUrl()),
+      headers: {...headers, 'X-User-Id': '$userId'},
+      body: jsonEncode({"name": name}),
+    );
+    if (response.statusCode != 201) {
+      throw HttpStatusException(
+        response.statusCode,
+        "Failed to create income source",
+      );
+    }
+    return IncomeSource.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+  }
+
+  Future<IncomeSource> renameIncomeSource(
+    int userId,
+    int sourceId,
+    String name,
+  ) async {
+    final response = await http.patch(
+      Uri.parse(Endpoints.incomeSourceUrl(sourceId)),
+      headers: {...headers, 'X-User-Id': '$userId'},
+      body: jsonEncode({"name": name}),
+    );
+    if (response.statusCode != 200) {
+      throw HttpStatusException(
+        response.statusCode,
+        "Failed to rename income source",
+      );
+    }
+    return IncomeSource.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+  }
+
+  Future<void> deleteIncomeSource(int userId, int sourceId) async {
+    final response = await http.delete(
+      Uri.parse(Endpoints.incomeSourceUrl(sourceId)),
+      headers: {...headers, 'X-User-Id': '$userId'},
+    );
+    if (response.statusCode != 204) {
+      throw HttpStatusException(
+        response.statusCode,
+        "Failed to delete income source",
+      );
     }
   }
 }

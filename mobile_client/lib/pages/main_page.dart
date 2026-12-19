@@ -2,7 +2,10 @@ import 'package:budget_pal/main.dart';
 import 'package:budget_pal/pages/budget_list.dart';
 import 'package:budget_pal/pages/income_settings_page.dart';
 import 'package:budget_pal/pages/transaction_list.dart';
+import 'package:budget_pal/providers/income_source_provider.dart';
+import 'package:budget_pal/providers/user_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'account_list.dart';
 // Page Imports for the bottom navi bar
 
@@ -42,6 +45,16 @@ class _MainPageState extends State<MainPage> {
     _NavItem(Icons.track_changes_outlined, Icons.track_changes, "Budget"),
     _NavItem(Icons.payments_outlined, Icons.payments, "Income"),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final userId = context.read<UserProvider>().userId;
+      if (userId != null) context.read<IncomeSourceProvider>().load(userId);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/income_settings_provider.dart';
+import 'providers/income_source_provider.dart';
 import 'providers/user_provider.dart';
 import 'pages/login_sign_up.dart';
 
@@ -67,6 +68,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (context) => UserProvider()),
         ChangeNotifierProvider(create: (context) => IncomeSettingsProvider()),
+        ChangeNotifierProvider(create: (context) => IncomeSourceProvider()),
       ],
       child: MaterialApp(
         title: "BudgetPal",

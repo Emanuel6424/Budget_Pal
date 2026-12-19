@@ -7,6 +7,7 @@ class Transaction {
   final double amount;
   final String type;
   final int categoryId;
+  final int? incomeSourceId;
 
   Transaction({
     required this.id,
@@ -17,6 +18,7 @@ class Transaction {
     required this.amount,
     required this.type,
     required this.categoryId,
+    this.incomeSourceId,
   });
 
   factory Transaction.fromJson(Map<String, dynamic> json) {
@@ -29,6 +31,7 @@ class Transaction {
       amount: json['amount'].toDouble(), // Also ensure amount is double
       type: json['type'],
       categoryId: json['categoryId'],
+      incomeSourceId: json['incomeSourceId'],
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:budget_pal/models/account.dart';
 import 'package:budget_pal/models/transaction.dart';
+import 'package:budget_pal/widgets/transactions/income_source_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -14,6 +15,7 @@ class EditTransactionDialog extends StatefulWidget {
     double amount,
     String type,
     int categoryId,
+    int? incomeSourceId,
   )
   onEdit;
 
@@ -39,6 +41,7 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
   late String _selectedType;
   late int _selectedCategoryId;
   late int _selectedAccountId;
+  int? _selectedIncomeSourceId;
 
   final List<String> _transactionTypes = ['EXPENSE', 'INCOME'];
 
@@ -71,6 +74,7 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
     _selectedType = widget.transaction.type;
     _selectedCategoryId = widget.transaction.categoryId;
     _selectedAccountId = widget.transaction.accountId;
+    _selectedIncomeSourceId = widget.transaction.incomeSourceId;
   }
 
   @override
@@ -107,6 +111,7 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
         amount,
         _selectedType,
         _selectedCategoryId,
+        _selectedType == 'INCOME' ? _selectedIncomeSourceId : null,
       );
 
       if (context.mounted) {
@@ -203,11 +208,25 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
                   if (newValue != null) {
                     setState(() {
                       _selectedType = newValue;
+                      if (newValue != 'INCOME') _selectedIncomeSourceId = null;
                     });
                   }
                 },
               ),
               SizedBox(height: 16),
+
+              if (_selectedType == 'INCOME') ...[
+                IncomeSourcePicker(
+                  selectedId: _selectedIncomeSourceId,
+                  onChanged: (int? newValue) {
+                    setState(() {
+                      _selectedIncomeSourceId = newValue;
+                    });
+                  },
+                  allowNone: widget.transaction.incomeSourceId == null,
+                ),
+                SizedBox(height: 16),
+              ],
               DropdownButtonFormField<int>(
                 value: _selectedCategoryId,
                 decoration: InputDecoration(labelText: 'Category'),

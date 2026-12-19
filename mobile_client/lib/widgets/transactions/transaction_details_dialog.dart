@@ -70,7 +70,16 @@ class _TransactionDetailsDialogState extends State<TransactionDetailsDialog> {
         transaction: widget.transaction,
         accounts: widget.accounts,
         onEdit:
-            (accountId, date, description, merchant, amount, type, categoryId) =>
+            (
+              accountId,
+              date,
+              description,
+              merchant,
+              amount,
+              type,
+              categoryId,
+              incomeSourceId,
+            ) =>
                 widget.onEdit!(
                   widget.transaction.id,
                   accountId,
@@ -80,6 +89,7 @@ class _TransactionDetailsDialogState extends State<TransactionDetailsDialog> {
                   amount,
                   type,
                   categoryId,
+                  incomeSourceId,
                 ),
       ),
     );

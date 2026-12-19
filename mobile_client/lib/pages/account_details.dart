@@ -226,6 +226,7 @@ class _AccountDetailsPage extends State<AccountDetailsPage> {
                                         amount,
                                         type,
                                         categoryId,
+                                        incomeSourceId,
                                       ) async {
                                         final scaffoldMessenger =
                                             ScaffoldMessenger.of(context);
@@ -241,6 +242,7 @@ class _AccountDetailsPage extends State<AccountDetailsPage> {
                                             amount: amount,
                                             type: type,
                                             categoryId: categoryId,
+                                            incomeSourceId: incomeSourceId,
                                           );
 
                                           await _refreshUser(userProvider, user);

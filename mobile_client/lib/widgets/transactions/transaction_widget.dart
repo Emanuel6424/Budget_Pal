@@ -2,9 +2,11 @@ import 'package:budget_pal/main.dart';
 import 'package:budget_pal/models/account.dart';
 import 'package:budget_pal/models/transaction.dart';
 import 'package:budget_pal/pages/account_details.dart';
+import 'package:budget_pal/providers/income_source_provider.dart';
 import 'package:budget_pal/widgets/transactions/transaction_details_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 typedef TransactionEditCallback = Future<void> Function(
   int transactionId,
@@ -15,6 +17,7 @@ typedef TransactionEditCallback = Future<void> Function(
   double amount,
   String type,
   int categoryId,
+  int? incomeSourceId,
 );
 
 typedef TransactionDeleteCallback = Future<void> Function(int transactionId);
@@ -39,6 +42,11 @@ class TransactionWidget extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     String category = CategoryHelper.getCategoryName(transaction.categoryId);
     final isExpense = transaction.type == "EXPENSE";
+    final sourceName = isExpense
+        ? null
+        : context.watch<IncomeSourceProvider>().nameFor(
+            transaction.incomeSourceId,
+          );
     final statusColor = isExpense ? AppColors.danger : AppColors.success;
     final statusBackground = isExpense
         ? AppColors.dangerBackground
@@ -92,6 +100,10 @@ class TransactionWidget extends StatelessWidget {
                       DateFormat.MMMd().format(transaction.date),
                       style: textTheme.bodySmall,
                     ),
+                    if (sourceName != null) ...[
+                      const SizedBox(height: 4),
+                      Text(sourceName, style: textTheme.bodySmall),
+                    ],
                   ],
                 ),
               ),

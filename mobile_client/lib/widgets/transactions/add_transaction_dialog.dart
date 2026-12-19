@@ -1,4 +1,5 @@
 import 'package:budget_pal/models/account.dart';
+import 'package:budget_pal/widgets/transactions/income_source_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -12,6 +13,7 @@ class AddTransactionDialog extends StatefulWidget {
     double amount,
     String type,
     int categoryId,
+    int? incomeSourceId,
   )
   onAdd;
 
@@ -36,6 +38,7 @@ class _AddTransactionDialogState extends State<AddTransactionDialog> {
   DateTime _selectedDate = DateTime.now();
   String _selectedType = 'EXPENSE';
   int _selectedCategoryId = 1;
+  int? _selectedIncomeSourceId;
   late int _selectedAccountId; // Add this
 
   // Transaction type options
@@ -95,6 +98,7 @@ class _AddTransactionDialogState extends State<AddTransactionDialog> {
         amount,
         _selectedType,
         _selectedCategoryId,
+        _selectedType == 'INCOME' ? _selectedIncomeSourceId : null,
       );
 
       if (context.mounted) {
@@ -201,11 +205,24 @@ class _AddTransactionDialogState extends State<AddTransactionDialog> {
                   if (newValue != null) {
                     setState(() {
                       _selectedType = newValue;
+                      if (newValue != 'INCOME') _selectedIncomeSourceId = null;
                     });
                   }
                 },
               ),
               SizedBox(height: 16),
+
+              if (_selectedType == 'INCOME') ...[
+                IncomeSourcePicker(
+                  selectedId: _selectedIncomeSourceId,
+                  onChanged: (int? newValue) {
+                    setState(() {
+                      _selectedIncomeSourceId = newValue;
+                    });
+                  },
+                ),
+                SizedBox(height: 16),
+              ],
 
               // Category Dropdown
               DropdownButtonFormField<int>(

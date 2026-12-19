@@ -91,4 +91,12 @@ class Endpoints {
   static String incomeSettingsUrl() {
     return '${getBaseUrl()}/income/settings';
   }
+
+  static String incomeSourcesUrl() {
+    return '${getBaseUrl()}/income/sources';
+  }
+
+  static String incomeSourceUrl(int sourceId) {
+    return '${getBaseUrl()}/income/sources/$sourceId';
+  }
 }
