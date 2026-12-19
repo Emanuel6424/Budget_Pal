@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 
 import budgetpal.account.Account;
 import budgetpal.category.Category;
+import budgetpal.income.IncomeSource;
 import budgetpal.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -57,6 +58,11 @@ public class Transaction {
     @JoinColumn(name = "category_id")
     @JsonBackReference(value = "transactions-categories")
     private Category category;
+
+    @ManyToOne
+    @JoinColumn(name = "income_source_id")
+    @JsonBackReference(value = "transactions-income-sources")
+    private IncomeSource incomeSource;
 
     @CreationTimestamp
     @Column(updatable = false)

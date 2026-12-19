@@ -101,6 +101,7 @@ public class TransactionService {
                 t.getMerchant(),
                 t.getAmount(),
                 t.getType(),
-                t.getCategory().getId());
+                t.getCategory().getId(),
+                t.getIncomeSource() == null ? null : t.getIncomeSource().getId());
     }
 }

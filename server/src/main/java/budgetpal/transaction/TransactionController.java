@@ -10,6 +10,7 @@ import budgetpal.account.Account;
 import budgetpal.account.AccountService;
 import budgetpal.category.Category;
 import budgetpal.category.CategoryRepository; // Add this import
+import budgetpal.income.IncomeSourceService;
 import budgetpal.user.User;
 import budgetpal.user.UserService;
 
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/transaction")
@@ -30,6 +32,7 @@ public class TransactionController {
         private final UserService userService;
         private final AccountService accountService;
         private final CategoryRepository categoryRepository; // Add this field
+        private final IncomeSourceService incomeSourceService;
 
         public record NewTransactionRequest(
                         Integer userId,
@@ -39,7 +42,8 @@ public class TransactionController {
                         String merchant,
                         double amount,
                         TransactionType type,
-                        Integer categoryId) {
+                        Integer categoryId,
+                        Integer incomeSourceId) {
         }
 
         public record UpdateTransactionRequest(
@@ -50,7 +54,8 @@ public class TransactionController {
                         String merchant,
                         Double amount,
                         TransactionType type,
-                        Integer categoryId) {
+                        Integer categoryId,
+                        Integer incomeSourceId) {
         }
 
         public record TransactionResponse(
@@ -61,17 +66,20 @@ public class TransactionController {
                         String merchant,
                         double amount,
                         TransactionType type,
-                        Integer categoryId) {
+                        Integer categoryId,
+                        Integer incomeSourceId) {
         }
 
         // Update constructor to include CategoryRepository
         public TransactionController(TransactionService transactionService, UserService userService,
                         AccountService accountService,
-                        CategoryRepository categoryRepository) {
+                        CategoryRepository categoryRepository,
+                        IncomeSourceService incomeSourceService) {
                 this.transactionService = transactionService;
                 this.userService = userService;
                 this.accountService = accountService;
                 this.categoryRepository = categoryRepository; // Inject it here
+                this.incomeSourceService = incomeSourceService;
         }
 
         @PostMapping(value = "/new")
@@ -110,11 +118,21 @@ public class TransactionController {
                                         request.type(),
                                         category);
 
+                        if (request.incomeSourceId() != null) {
+                                if (request.type() != TransactionType.INCOME)
+                                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                                        "Income source is only allowed on INCOME transactions");
+                                newTransaction.setIncomeSource(
+                                                incomeSourceService.findOwned(user.getId(), request.incomeSourceId()));
+                        }
+
                         transactionService.save(newTransaction);
 
                         return new ResponseEntity<TransactionResponse>(
                                         transactionService.toTransactionResponseBuilder(newTransaction),
                                         HttpStatus.CREATED);
+                } catch (ResponseStatusException e) {
+                        throw e;
                 } catch (Exception e) {
                         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
                 }
@@ -189,9 +207,23 @@ public class TransactionController {
                                 transaction.setCategory(category);
                         }
 
+                        // A source only makes sense on INCOME: reject it on EXPENSE, clear it when switching to EXPENSE.
+                        if (transaction.getType() == TransactionType.EXPENSE) {
+                                if (request.incomeSourceId() != null)
+                                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                                        "Income source is only allowed on INCOME transactions");
+                                transaction.setIncomeSource(null);
+                        } else if (request.incomeSourceId() != null) {
+                                transaction.setIncomeSource(
+                                                incomeSourceService.findOwned(request.userId(),
+                                                                request.incomeSourceId()));
+                        }
+
                         transactionService.update(transaction);
 
                         return ResponseEntity.ok(transactionService.toTransactionResponseBuilder(transaction));
+                } catch (ResponseStatusException e) {
+                        throw e;
                 } catch (Exception e) {
                         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
                 }
