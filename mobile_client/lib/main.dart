@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'providers/income_settings_provider.dart';
 import 'providers/user_provider.dart';
 import 'pages/login_sign_up.dart';
 
@@ -62,8 +63,11 @@ class AppRadius {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => UserProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => UserProvider()),
+        ChangeNotifierProvider(create: (context) => IncomeSettingsProvider()),
+      ],
       child: MaterialApp(
         title: "BudgetPal",
         debugShowCheckedModeBanner: false,

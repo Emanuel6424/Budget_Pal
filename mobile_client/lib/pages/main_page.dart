@@ -1,5 +1,6 @@
 import 'package:budget_pal/main.dart';
 import 'package:budget_pal/pages/budget_list.dart';
+import 'package:budget_pal/pages/income_settings_page.dart';
 import 'package:budget_pal/pages/transaction_list.dart';
 import 'package:flutter/material.dart';
 import 'account_list.dart';
@@ -28,6 +29,7 @@ class _MainPageState extends State<MainPage> {
     AccountListPage(),
     TransactionListPage(),
     BudgetListPage(),
+    IncomeSettingsPage(),
   ];
 
   final List<_NavItem> navItems = const [
@@ -38,6 +40,7 @@ class _MainPageState extends State<MainPage> {
     ),
     _NavItem(Icons.receipt_long_outlined, Icons.receipt_long, "Activity"),
     _NavItem(Icons.track_changes_outlined, Icons.track_changes, "Budget"),
+    _NavItem(Icons.payments_outlined, Icons.payments, "Income"),
   ];
 
   @override
@@ -87,51 +90,55 @@ class _FloatingNavBar extends StatelessWidget {
             final item = items[index];
             final isSelected = index == currentIndex;
             return Expanded(
+              flex: isSelected ? 2 : 1,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onTap(index),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOut,
-                  margin: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 4,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.primary.withOpacity(0.12)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        isSelected ? item.selectedIcon : item.icon,
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.textSecondary,
-                        size: 24,
-                      ),
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 200),
-                        child: isSelected
-                            ? Padding(
-                                padding: const EdgeInsets.only(left: 6),
-                                child: Text(
-                                  item.label,
-                                  style: const TextStyle(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primary.withOpacity(0.12)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isSelected ? item.selectedIcon : item.icon,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                          size: 24,
+                        ),
+                        Flexible(
+                          child: AnimatedSize(
+                            duration: const Duration(milliseconds: 200),
+                            child: isSelected
+                                ? Padding(
+                                    padding: const EdgeInsets.only(left: 6),
+                                    child: Text(
+                                      item.label,
+                                      style: const TextStyle(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

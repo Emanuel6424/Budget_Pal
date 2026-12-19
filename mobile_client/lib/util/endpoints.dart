@@ -87,4 +87,8 @@ class Endpoints {
   static String markNotificationReadUrl(int notificationId, int userId) {
     return '${getBaseUrl()}/notification/$notificationId/read?userId=$userId';
   }
+
+  static String incomeSettingsUrl() {
+    return '${getBaseUrl()}/income/settings';
+  }
 }

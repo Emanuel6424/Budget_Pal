@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:budget_pal/models/budget_status.dart';
+import 'package:budget_pal/models/income_settings.dart';
 import 'package:budget_pal/models/transaction.dart';
 import 'package:budget_pal/models/user.dart';
 import 'package:http/http.dart' as http;
@@ -436,6 +437,57 @@ class HttpsMethods {
       }
     } catch (e) {
       throw Exception("Error deleting budget: $e");
+    }
+  }
+
+  /// Returns null when income has not been set yet (404).
+  Future<IncomeSettings?> getIncomeSettings(int userId) async {
+    try {
+      final url = Uri.parse(Endpoints.incomeSettingsUrl());
+      final response = await http.get(
+        url,
+        headers: {...headers, 'X-User-Id': '$userId'},
+      );
+
+      if (response.statusCode == 200) {
+        return IncomeSettings.fromJson(
+          jsonDecode(utf8.decode(response.bodyBytes)),
+        );
+      } else if (response.statusCode == 404) {
+        return null;
+      } else {
+        throw Exception("Failed to fetch income settings: ${response.statusCode}");
+      }
+    } catch (e) {
+      throw Exception("Error fetching income settings: $e");
+    }
+  }
+
+  Future<IncomeSettings> saveIncomeSettings(
+    int userId,
+    double annualGross,
+    double monthlyTakeHome,
+  ) async {
+    try {
+      final url = Uri.parse(Endpoints.incomeSettingsUrl());
+      final response = await http.put(
+        url,
+        headers: {...headers, 'X-User-Id': '$userId'},
+        body: jsonEncode({
+          "annualGross": annualGross,
+          "monthlyTakeHome": monthlyTakeHome,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return IncomeSettings.fromJson(
+          jsonDecode(utf8.decode(response.bodyBytes)),
+        );
+      } else {
+        throw Exception("Failed to save income settings: ${response.statusCode}");
+      }
+    } catch (e) {
+      throw Exception("Error saving income settings: $e");
     }
   }
 }
