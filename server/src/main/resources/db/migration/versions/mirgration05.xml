@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-12-19-12-00" author="Emanuel Sanchez">
+
+        <createTable tableName="income_settings">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="INTEGER">
+                <constraints nullable="false" references="users(id)" foreignKeyName="FK_income_settings_users"/>
+            </column>
+            <column name="annual_gross" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="monthly_take_home" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="Timestamp"/>
+            <column name="updated_at" type="Timestamp"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="income_settings"
+            columnNames="user_id"
+            constraintName="UQ_income_settings_user"/>
+
+    </changeSet>
+</databaseChangeLog>
